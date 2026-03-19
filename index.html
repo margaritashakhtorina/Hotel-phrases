@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Check-In – Fill the Blanks</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --dark: #1a1a2e;
+    --cream: #faf6ef;
+    --card: #ffffff;
+    --accent: #8B5E3C;
+    --correct: #2e7d52;
+    --wrong: #c0392b;
+    --border: #e0d5c5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .hotel-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  /* Reference box */
+  .ref-box {
+    background: var(--dark);
+    color: var(--cream);
+    border-radius: 12px;
+    padding: 20px 24px;
+    max-width: 600px;
+    margin: 0 auto 36px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ref-item {
+    text-align: center;
+  }
+
+  .ref-phrase {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 15px;
+  }
+
+  .ref-meaning {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  /* Dialogue cards */
+  .dialogues {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .card-header {
+    background: var(--dark);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-icon { font-size: 18px; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 14px;
+  }
+
+  .card-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+
+  .line {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .speaker {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 66px;
+    padding-top: 3px;
+  }
+
+  .speaker.receptionist { color: var(--accent); }
+  .speaker.guest { color: #4a6fa5; }
+
+  .line-text {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  /* Blank inputs */
+  .blank-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    position: relative;
+  }
+
+  .blank {
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    background: transparent;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    text-align: center;
+    padding: 0 4px;
+    width: 110px;
+    transition: border-color 0.2s;
+  }
+
+  .blank:focus { border-color: var(--accent); }
+  .blank.correct { border-color: var(--correct); color: var(--correct); }
+  .blank.wrong { border-color: var(--wrong); color: var(--wrong); }
+
+  .hint-text {
+    font-size: 10px;
+    color: #bbb;
+    letter-spacing: 0.5px;
+    margin-top: 1px;
+  }
+
+  /* Buttons */
+  .controls {
+    max-width: 640px;
+    margin: 28px auto 0;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 11px 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  button:active { transform: translateY(1px); }
+
+  .btn-check {
+    background: var(--gold);
+    color: var(--dark);
+    box-shadow: 0 3px 10px rgba(201,168,76,0.35);
+  }
+
+  .btn-check:hover { box-shadow: 0 5px 16px rgba(201,168,76,0.5); }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+  }
+
+  .btn-reset:hover { background: #f5ece3; }
+
+  /* Score */
+  .score-box {
+    max-width: 640px;
+    margin: 20px auto 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--dark);
+    min-height: 24px;
+  }
+
+  .score-box strong { color: var(--gold); font-size: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hotel-label">English Practice</div>
+  <h1>Checking into a Hotel</h1>
+  <div class="subtitle">Fill in the blanks with the correct phrase</div>
+</header>
+
+<div class="ref-box">
+  <div class="ref-item">
+    <div class="ref-phrase">Can you…?</div>
+    <div class="ref-meaning">Please do it.</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-phrase">Can I have…?</div>
+    <div class="ref-meaning">Please give me.</div>
+  </div>
+  <div class="ref-item">
+    <div class="ref-phrase">Would you like…?</div>
+    <div class="ref-meaning">Do you want…?</div>
+  </div>
+</div>
+
+<div class="dialogues" id="dialogues"></div>
+
+<div class="controls">
+  <button class="btn-check" onclick="checkAll()">Check ✓</button>
+  <button class="btn-reset" onclick="resetAll()">Try Again</button>
+</div>
+
+<div class="score-box" id="scoreBox"></div>
+
+<script>
+const dialogues = [
+  {
+    icon: "🛎️",
+    title: "Dialogue 1 – Arrival",
+    lines: [
+      { speaker: "receptionist", text: ["Hello! Welcome. ", {blank: "Can I have", hint: "…your passport?"}, " your passport, please?"] },
+      { speaker: "guest",        text: ["Yes, of course. Here you are."] },
+      { speaker: "receptionist", text: ["Thank you. ", {blank: "Can you", hint: "…sign here?"}, " sign here, please?"] },
+      { speaker: "guest",        text: ["Sure, no problem."] },
+    ]
+  },
+  {
+    icon: "🗝️",
+    title: "Dialogue 2 – Room Key",
+    lines: [
+      { speaker: "receptionist", text: ["Here is your room key. ", {blank: "Would you like", hint: "…a map?"}, " a map of the hotel?"] },
+      { speaker: "guest",        text: ["Yes, please. And ", {blank: "can I have", hint: "…my key?"}, " an extra key for my friend?"] },
+      { speaker: "receptionist", text: ["Of course! Here you go."] },
+    ]
+  },
+  {
+    icon: "🧳",
+    title: "Dialogue 3 – Luggage",
+    lines: [
+      { speaker: "guest",        text: [" ", {blank: "Can you", hint: "…help me?"}, " help me with my bags, please?"] },
+      { speaker: "receptionist", text: ["Certainly! And ", {blank: "would you like", hint: "…a wake-up call?"}, " a wake-up call in the morning?"] },
+      { speaker: "guest",        text: ["Yes, please. At seven o'clock."] },
+    ]
+  },
+  {
+    icon: "🍳",
+    title: "Dialogue 4 – Breakfast",
+    lines: [
+      { speaker: "receptionist", text: [" ", {blank: "Would you like", hint: "…breakfast?"}, " breakfast in your room or in the restaurant?"] },
+      { speaker: "guest",        text: ["In the restaurant, please. And ", {blank: "can I have", hint: "…the wifi password?"}, " the wifi password?"] },
+      { speaker: "receptionist", text: ["Of course! ", {blank: "Can you", hint: "…spell your name?"}, " spell your last name, please?"] },
+      { speaker: "guest",        text: ["Yes – B-R-O-W-N."] },
+    ]
+  },
+];
+
+const answers = ["can i have","can you","would you like","can i have","can you","would you like","can i have","would you like","can you","would you like","can i have","can you"];
+
+// Build HTML
+const container = document.getElementById('dialogues');
+let blankIndex = 0;
+
+dialogues.forEach(dlg => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'card-header';
+  hdr.innerHTML = `<span class="card-icon">${dlg.icon}</span><span class="card-title">${dlg.title}</span>`;
+  card.appendChild(hdr);
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+
+  dlg.lines.forEach(line => {
+    const lineEl = document.createElement('div');
+    lineEl.className = 'line';
+
+    const spkEl = document.createElement('span');
+    spkEl.className = `speaker ${line.speaker}`;
+    spkEl.textContent = line.speaker === 'receptionist' ? 'Reception:' : 'Guest:';
+    lineEl.appendChild(spkEl);
+
+    const textEl = document.createElement('span');
+    textEl.className = 'line-text';
+
+    line.text.forEach(part => {
+      if (typeof part === 'string') {
+        textEl.appendChild(document.createTextNode(part));
+      } else {
+        const wrap = document.createElement('span');
+        wrap.className = 'blank-wrap';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'blank';
+        input.dataset.answer = part.blank.toLowerCase();
+        input.id = `blank-${blankIndex++}`;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+
+        const hintEl = document.createElement('span');
+        hintEl.className = 'hint-text';
+        hintEl.textContent = part.hint;
+
+        wrap.appendChild(input);
+        wrap.appendChild(hintEl);
+        textEl.appendChild(wrap);
+      }
+    });
+
+    lineEl.appendChild(textEl);
+    body.appendChild(lineEl);
+  });
+
+  card.appendChild(body);
+  container.appendChild(card);
+});
+
+function checkAll() {
+  const blanks = document.querySelectorAll('.blank');
+  let correct = 0;
+  blanks.forEach(b => {
+    const val = b.value.trim().toLowerCase().replace(/[?!.,]/g,'');
+    if (val === b.dataset.answer) {
+      b.classList.add('correct');
+      b.classList.remove('wrong');
+      correct++;
+    } else {
+      b.classList.add('wrong');
+      b.classList.remove('correct');
+    }
+  });
+  const scoreBox = document.getElementById('scoreBox');
+  scoreBox.innerHTML = `Score: <strong>${correct} / ${blanks.length}</strong>${correct === blanks.length ? ' 🎉 Perfect!' : ' – Keep going!'}`;
+}
+
+function resetAll() {
+  document.querySelectorAll('.blank').forEach(b => {
+    b.value = '';
+    b.classList.remove('correct','wrong');
+  });
+  document.getElementById('scoreBox').innerHTML = '';
+}
+</script>
+</body>
+</html>
